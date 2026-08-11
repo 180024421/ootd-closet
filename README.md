@@ -2,18 +2,44 @@
 
 本地衣橱 + 随机今日穿搭 + 小红书竖版分享卡
 
-**状态：** 开发中（第一版）
+**状态：** v1 已完成
+
+## 文档
+
+| 文档 | 路径 |
+|------|------|
+| 设计规格 | [docs/superpowers/specs/2026-08-11-ootd-closet-design.md](docs/superpowers/specs/2026-08-11-ootd-closet-design.md) |
+| 实现计划 | [docs/superpowers/plans/2026-08-11-ootd-closet.md](docs/superpowers/plans/2026-08-11-ootd-closet.md) |
 
 ## 受众
 
 小红书向轻工具：好看、可截图、可种草；本机优先，不上云。
 
-## 技术约定（全系列）
+## v1 功能
+
+- **衣橱 Tab** — 添加/浏览/编辑标签/删除单品；品类（上装/下装/鞋/外套）、季节、颜色多选标签
+- **今日 Tab** — 按季节/颜色筛选，按品类随机一套；空槽位跳过并提示「还没有…哦」；筛选后无法组成时禁用随机
+- **分享卡** — 竖版 PNG（约 1080×1440）；可编辑文案 + 可选水印
+- **我的 Tab** — 关于说明 + 清空全部数据
+- **图片压缩** — 入库前最长边约 1200px
+- **IndexedDB** — 本地存储，无账号
+- **PWA** — 可添加到主屏幕，离线查看已有衣橱
+- **Tauri 2** — Windows 桌面壳，与网页功能一致
+- **视觉** — 软雾灰底 + 雾霾蓝点缀
+
+## v1 非目标
+
+- 账号 / 云同步
+- 社交 / 天气联动
+- AI 搭配 / 支付
+- 完整备份（JSON + 图片导出）
+
+## 技术约定
 
 - 前端：Vite + React + TypeScript
 - 手机：PWA（可添加到主屏幕、离线可用）
 - 桌面：Tauri 2 包同一套 Web UI
-- 数据：默认本地（IndexedDB）；第一版不做账号/云同步
+- 数据：IndexedDB；第一版不做账号/云同步
 
 ## 系列仓库
 
@@ -24,14 +50,13 @@
 | skincare-timer | 护肤打卡 |
 | cute-pomodoro | 番茄钟 / 倒计时 |
 
-## 本地
+## 本地开发
 
 ```powershell
-cd D:\project\ootd-closet\.worktrees\ootd-v1
 npm install
 npm run dev      # 开发服务器 http://localhost:5173
-npm test         # Vitest 冒烟测试
-npm run build    # 生产构建
+npm test         # Vitest 单元测试
+npm run build    # 生产构建（tsc + vite build）
 npm run preview  # 预览构建产物
 ```
 
@@ -50,3 +75,10 @@ npm run desktop:build  # 生产构建并打包安装包
 ```
 
 `desktop:dev` 会先跑 `npm run dev`（`http://localhost:5173`），再打开标题为 **OOTD Closet** 的窗口加载同一套 UI。
+
+## v1 验收
+
+- [ ] 手机 Chrome/Safari：添加单品、随机穿搭、导出 PNG
+- [ ] PWA 安装后可离线打开已有衣橱
+- [ ] Windows Tauri 与网页行为一致
+- [ ] `npm test` 与 `npm run build` 通过

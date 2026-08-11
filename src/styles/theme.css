@@ -119,6 +119,9 @@ body {
   color: var(--danger);
   font-size: 14px;
 }
+.modal-error {
+  margin-top: 0;
+}
 
 .item-grid {
   display: grid;

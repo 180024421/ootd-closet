@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { ItemMeta } from '../hooks/useCloset'
 import { categoryLabel, colorLabel, seasonLabel } from '../lib/labels'
 import {
@@ -15,6 +15,7 @@ type Props = {
   title: string
   initial?: Pick<ClosetItem, 'category' | 'seasons' | 'colors' | 'note'>
   previewUrl?: string | null
+  error?: string | null
   onSave: (meta: ItemMeta) => void | Promise<void>
   onCancel: () => void
   onDelete?: () => void | Promise<void>
@@ -28,6 +29,7 @@ export default function ItemEditor({
   title,
   initial,
   previewUrl,
+  error,
   onSave,
   onCancel,
   onDelete,
@@ -37,13 +39,6 @@ export default function ItemEditor({
   const [colors, setColors] = useState<ColorTag[]>(initial?.colors ?? [])
   const [note, setNote] = useState(initial?.note ?? '')
   const [saving, setSaving] = useState(false)
-
-  useEffect(() => {
-    setCategory(initial?.category ?? 'top')
-    setSeasons(initial?.seasons ?? [])
-    setColors(initial?.colors ?? [])
-    setNote(initial?.note ?? '')
-  }, [initial])
 
   async function handleSave() {
     setSaving(true)
@@ -74,6 +69,12 @@ export default function ItemEditor({
             取消
           </button>
         </header>
+
+        {error ? (
+          <p className="banner-error modal-error" role="alert">
+            {error}
+          </p>
+        ) : null}
 
         {previewUrl ? (
           <img className="editor-preview" src={previewUrl} alt="" />

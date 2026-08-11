@@ -81,7 +81,11 @@ export default function ClosetPage() {
         />
       </header>
 
-      {error ? <p className="banner-error" role="alert">{error}</p> : null}
+      {error && !draft ? (
+        <p className="banner-error" role="alert">
+          {error}
+        </p>
+      ) : null}
 
       {loading && items.length === 0 ? (
         <p className="empty-hint">加载中…</p>
@@ -97,6 +101,7 @@ export default function ClosetPage() {
 
       {draft ? (
         <ItemEditor
+          key={draft.mode === 'edit' ? draft.item.id : 'create'}
           title={draft.mode === 'create' ? '添加单品' : '编辑单品'}
           initial={
             draft.mode === 'edit'
@@ -109,6 +114,7 @@ export default function ClosetPage() {
               : undefined
           }
           previewUrl={draft.previewUrl}
+          error={error}
           onSave={handleSave}
           onCancel={closeDraft}
           onDelete={draft.mode === 'edit' ? handleDelete : undefined}

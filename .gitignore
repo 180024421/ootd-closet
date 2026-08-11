@@ -7,3 +7,6 @@ Thumbs.db
 .env
 .env.*
 src-tauri/target/
+
+.worktrees/
+.superpowers/

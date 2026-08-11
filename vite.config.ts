@@ -11,7 +11,7 @@ export default defineConfig({
       manifest: {
         name: 'OOTD Closet',
         short_name: 'OOTD',
-        description: '本地衣橱与今日穿搭',
+        description: '?????????',
         theme_color: '#7a9bb8',
         background_color: '#eef1f4',
         display: 'standalone',
@@ -30,5 +30,6 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: './src/test/setup.ts',
+    exclude: ['**/node_modules/**', '**/dist/**', '**/.worktrees/**', '**/src-tauri/**'],
   },
 })

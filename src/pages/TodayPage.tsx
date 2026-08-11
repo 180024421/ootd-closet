@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import OutfitPreview from '../components/OutfitPreview'
+import ShareCardView from '../components/ShareCardView'
 import { getSettings } from '../db/closetDb'
 import { colorLabel, seasonLabel } from '../lib/labels'
 import {
@@ -8,7 +9,11 @@ import {
   type OutfitFilters,
   type OutfitPick,
 } from '../lib/randomOutfit'
+import { downloadSharePng } from '../lib/shareCard'
 import { COLORS, SEASONS, type ClosetItem, type ColorTag, type Season } from '../types'
+
+const DEFAULT_CAPTION = '今日 OOTD'
+const SHARE_FAIL_MSG = '生成分享卡失败，请重试'
 
 type Props = {
   items: ClosetItem[]
@@ -21,7 +26,12 @@ function toggleIn<T>(list: T[], value: T): T[] {
 export default function TodayPage({ items }: Props) {
   const [filters, setFilters] = useState<OutfitFilters>({ seasons: [], colors: [] })
   const [settingsReady, setSettingsReady] = useState(false)
+  const [showWatermark, setShowWatermark] = useState(true)
   const [pick, setPick] = useState<OutfitPick | null>(null)
+  const [caption, setCaption] = useState(DEFAULT_CAPTION)
+  const [shareError, setShareError] = useState<string | null>(null)
+  const [sharing, setSharing] = useState(false)
+  const shareCardRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -33,6 +43,7 @@ export default function TodayPage({ items }: Props) {
           seasons: [s.defaultSeason as Season],
         }))
       }
+      setShowWatermark(s.showWatermark)
       setSettingsReady(true)
     })
     return () => {
@@ -42,13 +53,29 @@ export default function TodayPage({ items }: Props) {
 
   useEffect(() => {
     setPick(null)
+    setShareError(null)
   }, [filters, items])
 
   const canPick = canPickOutfit(items, filters)
+  const hasOutfit = Boolean(pick && !pick.empty)
 
   function roll() {
     if (!canPick) return
     setPick(pickOutfit(items, filters))
+    setShareError(null)
+  }
+
+  async function handleShare() {
+    if (!hasOutfit || !shareCardRef.current) return
+    setSharing(true)
+    setShareError(null)
+    try {
+      await downloadSharePng(shareCardRef.current)
+    } catch {
+      setShareError(SHARE_FAIL_MSG)
+    } finally {
+      setSharing(false)
+    }
   }
 
   return (
@@ -115,6 +142,40 @@ export default function TodayPage({ items }: Props) {
       ) : null}
 
       {pick && !pick.empty ? <OutfitPreview pick={pick} /> : null}
+
+      {hasOutfit ? (
+        <div className="share-section">
+          <label className="share-caption-field">
+            <span>分享文案</span>
+            <input
+              type="text"
+              value={caption}
+              onChange={(e) => setCaption(e.target.value)}
+              maxLength={40}
+            />
+          </label>
+
+          <div className="share-card-preview-wrap" aria-hidden="true">
+            <ShareCardView
+              ref={shareCardRef}
+              slots={pick!.slots}
+              caption={caption || DEFAULT_CAPTION}
+              showWatermark={showWatermark}
+            />
+          </div>
+
+          <button
+            type="button"
+            className="btn-primary share-btn"
+            disabled={sharing}
+            onClick={() => void handleShare()}
+          >
+            {sharing ? '生成中…' : '生成分享卡'}
+          </button>
+
+          {shareError ? <p className="share-error">{shareError}</p> : null}
+        </div>
+      ) : null}
     </section>
   )
 }

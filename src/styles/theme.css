@@ -298,3 +298,115 @@ body {
   color: var(--muted);
   font-size: 14px;
 }
+
+.share-section {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.share-caption-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.share-caption-field input {
+  appearance: none;
+  border: 1px solid var(--accent-soft);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font: inherit;
+  color: var(--text);
+  background: #fff;
+}
+.share-card-preview-wrap {
+  width: 100%;
+  max-width: 270px;
+  height: 360px;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: var(--radius);
+  box-shadow: 0 2px 12px rgba(42, 49, 64, 0.08);
+  background: var(--bg);
+}
+.share-card {
+  width: 1080px;
+  height: 1440px;
+  transform: scale(0.25);
+  transform-origin: top left;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 64px 56px 72px;
+  background: linear-gradient(165deg, #eef1f4 0%, #e4ebf2 48%, #d9e4ee 100%);
+  color: var(--text);
+  font-family: var(--font-display);
+  box-sizing: border-box;
+}
+.share-card-collage {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  align-content: start;
+  min-height: 0;
+}
+.share-card-slot {
+  background: #fff;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(42, 49, 64, 0.06);
+}
+.share-card-slot-label {
+  display: block;
+  padding: 18px 22px 0;
+  font-size: 28px;
+  color: var(--muted);
+}
+.share-card-slot-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  background: var(--accent-soft);
+}
+.share-card-slot-img--placeholder {
+  min-height: 280px;
+}
+.share-card-footer {
+  margin-top: 40px;
+  padding-top: 28px;
+}
+.share-card-date {
+  margin: 0 0 12px;
+  font-size: 32px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+.share-card-caption {
+  margin: 0;
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text);
+}
+.share-card-watermark {
+  position: absolute;
+  right: 56px;
+  bottom: 48px;
+  font-size: 28px;
+  color: var(--accent);
+  opacity: 0.85;
+  letter-spacing: 0.02em;
+}
+.share-btn {
+  width: 100%;
+  padding: 12px 16px;
+}
+.share-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 14px;
+}

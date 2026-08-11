@@ -1,0 +1,31 @@
+﻿# OOTD Closet
+
+本地衣橱 + 随机今日穿搭 + 小红书竖版分享卡
+
+**状态：** 开发中（第一版）
+
+## 受众
+
+小红书向轻工具：好看、可截图、可种草；本机优先，不上云。
+
+## 技术约定（全系列）
+
+- 前端：Vite + React + TypeScript
+- 手机：PWA（可添加到主屏幕、离线可用）
+- 桌面：Tauri 2 包同一套 Web UI
+- 数据：默认本地（IndexedDB）；第一版不做账号/云同步
+
+## 系列仓库
+
+| 仓库 | 说明 |
+|------|------|
+| ootd-closet | 衣橱 / OOTD（优先实现） |
+| wish-envelope | 愿望攒钱 |
+| skincare-timer | 护肤打卡 |
+| cute-pomodoro | 番茄钟 / 倒计时 |
+
+## 本地
+
+```powershell
+cd D:\project\ootd-closet
+```

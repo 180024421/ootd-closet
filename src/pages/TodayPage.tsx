@@ -40,6 +40,10 @@ export default function TodayPage({ items }: Props) {
     }
   }, [])
 
+  useEffect(() => {
+    setPick(null)
+  }, [filters, items])
+
   const canPick = canPickOutfit(items, filters)
 
   function roll() {

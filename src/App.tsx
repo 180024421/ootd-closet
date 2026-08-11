@@ -1,12 +1,26 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import TabBar, { type AppTab } from './components/TabBar'
+import { getSettings } from './db/closetDb'
 import { useCloset } from './hooks/useCloset'
 import ClosetPage from './pages/ClosetPage'
+import MePage from './pages/MePage'
 import TodayPage from './pages/TodayPage'
+import type { AppSettings } from './types'
 
 function App() {
   const [tab, setTab] = useState<AppTab>('closet')
   const closet = useCloset()
+  const [settings, setSettings] = useState<AppSettings | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    void getSettings().then((s) => {
+      if (!cancelled) setSettings(s)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   return (
     <div className="app-shell">
@@ -21,11 +35,15 @@ function App() {
             remove={closet.remove}
           />
         ) : null}
-        {tab === 'today' ? <TodayPage items={closet.items} /> : null}
-        {tab === 'me' ? (
-          <section aria-label="我的" className="app-panel">
-            <p>设置与关于即将上线</p>
-          </section>
+        {tab === 'today' && settings ? (
+          <TodayPage items={closet.items} settings={settings} />
+        ) : null}
+        {tab === 'me' && settings ? (
+          <MePage
+            settings={settings}
+            onSettingsChange={setSettings}
+            refresh={closet.refresh}
+          />
         ) : null}
       </main>
       <TabBar active={tab} onChange={setTab} />

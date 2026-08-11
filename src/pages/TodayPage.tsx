@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import OutfitPreview from '../components/OutfitPreview'
 import ShareCardView from '../components/ShareCardView'
-import { getSettings } from '../db/closetDb'
 import { colorLabel, seasonLabel } from '../lib/labels'
 import {
   canPickOutfit,
@@ -10,46 +9,36 @@ import {
   type OutfitPick,
 } from '../lib/randomOutfit'
 import { downloadSharePng } from '../lib/shareCard'
-import { COLORS, SEASONS, type ClosetItem, type ColorTag, type Season } from '../types'
+import {
+  COLORS,
+  SEASONS,
+  type AppSettings,
+  type ClosetItem,
+  type ColorTag,
+} from '../types'
 
 const DEFAULT_CAPTION = '今日 OOTD'
 const SHARE_FAIL_MSG = '生成分享卡失败，请重试'
 
 type Props = {
   items: ClosetItem[]
+  settings: AppSettings
 }
 
 function toggleIn<T>(list: T[], value: T): T[] {
   return list.includes(value) ? list.filter((v) => v !== value) : [...list, value]
 }
 
-export default function TodayPage({ items }: Props) {
-  const [filters, setFilters] = useState<OutfitFilters>({ seasons: [], colors: [] })
-  const [settingsReady, setSettingsReady] = useState(false)
-  const [showWatermark, setShowWatermark] = useState(true)
+export default function TodayPage({ items, settings }: Props) {
+  const [filters, setFilters] = useState<OutfitFilters>(() => ({
+    seasons: settings.defaultSeason ? [settings.defaultSeason] : [],
+    colors: [],
+  }))
   const [pick, setPick] = useState<OutfitPick | null>(null)
   const [caption, setCaption] = useState(DEFAULT_CAPTION)
   const [shareError, setShareError] = useState<string | null>(null)
   const [sharing, setSharing] = useState(false)
   const shareCardRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    let cancelled = false
-    void getSettings().then((s) => {
-      if (cancelled) return
-      if (s.defaultSeason) {
-        setFilters((prev) => ({
-          ...prev,
-          seasons: [s.defaultSeason as Season],
-        }))
-      }
-      setShowWatermark(s.showWatermark)
-      setSettingsReady(true)
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [])
 
   useEffect(() => {
     setPick(null)
@@ -130,7 +119,7 @@ export default function TodayPage({ items }: Props) {
         <button
           type="button"
           className="btn-primary"
-          disabled={!settingsReady || !canPick}
+          disabled={!canPick}
           onClick={roll}
         >
           {pick && !pick.empty ? '换一套' : '随机一套'}
@@ -160,7 +149,7 @@ export default function TodayPage({ items }: Props) {
               ref={shareCardRef}
               slots={pick!.slots}
               caption={caption || DEFAULT_CAPTION}
-              showWatermark={showWatermark}
+              showWatermark={settings.showWatermark}
             />
           </div>
 

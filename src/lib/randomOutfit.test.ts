@@ -1,4 +1,4 @@
-import { filterItems, pickOutfit } from './randomOutfit'
+import { canPickOutfit, filterItems, pickOutfit } from './randomOutfit'
 import type { ClosetItem } from '../types'
 
 const item = (
@@ -35,4 +35,9 @@ test('empty when no core pieces', () => {
   const pick = pickOutfit(items, { seasons: [], colors: [] }, () => 0)
   expect(pick.empty).toBe(true)
   expect(pick.missing).toContain('top')
+})
+
+test('canPickOutfit false when only outer exists', () => {
+  const items = [item('o', 'outer', ['summer'], ['beige'])]
+  expect(canPickOutfit(items, { seasons: [], colors: [] })).toBe(false)
 })

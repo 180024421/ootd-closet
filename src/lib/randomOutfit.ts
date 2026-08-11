@@ -26,6 +26,13 @@ export function filterItems(items: ClosetItem[], filters: OutfitFilters): Closet
   })
 }
 
+export function canPickOutfit(items: ClosetItem[], filters: OutfitFilters): boolean {
+  const filtered = filterItems(items, filters)
+  return filtered.some(
+    i => i.category === 'top' || i.category === 'bottom' || i.category === 'shoes',
+  )
+}
+
 export function pickOutfit(
   items: ClosetItem[],
   filters: OutfitFilters,

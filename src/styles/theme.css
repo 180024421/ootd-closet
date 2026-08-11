@@ -250,3 +250,51 @@ body {
 .app-panel p {
   color: var(--muted);
 }
+
+.today-actions {
+  margin: 8px 0 16px;
+}
+.today-actions .btn-primary {
+  width: 100%;
+  padding: 12px 16px;
+}
+.today-hint {
+  margin: 0 0 16px;
+  font-size: 14px;
+}
+.outfit-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.outfit-slot {
+  background: #fff;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 1px 0 rgba(42, 49, 64, 0.04);
+}
+.outfit-slot-label {
+  display: block;
+  padding: 8px 10px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.outfit-slot-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  max-height: 220px;
+  object-fit: cover;
+  background: var(--accent-soft);
+}
+.outfit-slot-img--placeholder {
+  min-height: 120px;
+}
+.outfit-missing {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--muted);
+  font-size: 14px;
+}

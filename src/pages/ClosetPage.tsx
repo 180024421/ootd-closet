@@ -1,15 +1,30 @@
 import { useEffect, useRef, useState } from 'react'
 import ItemCard from '../components/ItemCard'
 import ItemEditor from '../components/ItemEditor'
-import { useCloset, type ItemMeta } from '../hooks/useCloset'
+import type { ItemMeta } from '../hooks/useCloset'
 import type { ClosetItem } from '../types'
 
 type Draft =
   | { mode: 'create'; file: File; previewUrl: string }
   | { mode: 'edit'; item: ClosetItem; previewUrl: string }
 
-export default function ClosetPage() {
-  const { items, loading, error, addFromFile, updateMeta, remove } = useCloset()
+type Props = {
+  items: ClosetItem[]
+  loading: boolean
+  error: string | null
+  addFromFile: (file: File, meta: ItemMeta) => Promise<boolean>
+  updateMeta: (id: string, meta: ItemMeta) => Promise<boolean>
+  remove: (id: string) => Promise<boolean>
+}
+
+export default function ClosetPage({
+  items,
+  loading,
+  error,
+  addFromFile,
+  updateMeta,
+  remove,
+}: Props) {
   const fileRef = useRef<HTMLInputElement>(null)
   const [draft, setDraft] = useState<Draft | null>(null)
 

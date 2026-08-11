@@ -27,5 +27,10 @@
 ## 本地
 
 ```powershell
-cd D:\project\ootd-closet
+cd D:\project\ootd-closet\.worktrees\ootd-v1
+npm install
+npm run dev      # 开发服务器 http://localhost:5173
+npm test         # Vitest 冒烟测试
+npm run build    # 生产构建
+npm run preview  # 预览构建产物
 ```

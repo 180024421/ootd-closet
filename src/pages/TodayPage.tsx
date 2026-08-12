@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import OutfitPreview from '../components/OutfitPreview'
 import ShareCardView from '../components/ShareCardView'
 import { colorLabel, seasonLabel } from '../lib/labels'
+import { dateKey } from '../lib/outfits'
 import {
   canPickOutfit,
   pickOutfit,
@@ -10,11 +11,14 @@ import {
 } from '../lib/randomOutfit'
 import { downloadSharePng } from '../lib/shareCard'
 import {
+  CATEGORIES,
   COLORS,
   SEASONS,
   type AppSettings,
+  type Category,
   type ClosetItem,
   type ColorTag,
+  type Outfit,
 } from '../types'
 
 const DEFAULT_CAPTION = '今日 OOTD'
@@ -23,13 +27,18 @@ const SHARE_FAIL_MSG = '生成分享卡失败，请重试'
 type Props = {
   items: ClosetItem[]
   settings: AppSettings
+  saveOutfit: (
+    itemIds: Partial<Record<Category, string>>,
+    caption?: string,
+  ) => Promise<Outfit | null>
+  markWorn: (outfit: Outfit, key?: string) => Promise<boolean>
 }
 
 function toggleIn<T>(list: T[], value: T): T[] {
   return list.includes(value) ? list.filter((v) => v !== value) : [...list, value]
 }
 
-export default function TodayPage({ items, settings }: Props) {
+export default function TodayPage({ items, settings, saveOutfit, markWorn }: Props) {
   const [filters, setFilters] = useState<OutfitFilters>(() => ({
     seasons: settings.defaultSeason ? [settings.defaultSeason] : [],
     colors: [],
@@ -38,11 +47,13 @@ export default function TodayPage({ items, settings }: Props) {
   const [caption, setCaption] = useState(DEFAULT_CAPTION)
   const [shareError, setShareError] = useState<string | null>(null)
   const [sharing, setSharing] = useState(false)
+  const [savedNotice, setSavedNotice] = useState<string | null>(null)
   const shareCardRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     setPick(null)
     setShareError(null)
+    setSavedNotice(null)
   }, [filters, items])
 
   const canPick = canPickOutfit(items, filters)
@@ -52,6 +63,26 @@ export default function TodayPage({ items, settings }: Props) {
     if (!canPick) return
     setPick(pickOutfit(items, filters))
     setShareError(null)
+    setSavedNotice(null)
+  }
+
+  function currentItemIds(): Partial<Record<Category, string>> {
+    const ids: Partial<Record<Category, string>> = {}
+    for (const category of CATEGORIES) {
+      const item = pick?.slots[category]
+      if (item) ids[category] = item.id
+    }
+    return ids
+  }
+
+  async function handleSaveOutfit(alsoWorn: boolean) {
+    if (!hasOutfit) return
+    const outfit = await saveOutfit(currentItemIds(), caption)
+    if (!outfit) return
+    if (alsoWorn && !outfit.wornDates.includes(dateKey())) {
+      await markWorn(outfit)
+    }
+    setSavedNotice(alsoWorn ? '已记到今天' : '已收藏这套')
   }
 
   async function handleShare() {
@@ -131,6 +162,26 @@ export default function TodayPage({ items, settings }: Props) {
       ) : null}
 
       {pick && !pick.empty ? <OutfitPreview pick={pick} /> : null}
+
+      {hasOutfit ? (
+        <div className="today-save">
+          <button
+            type="button"
+            className="btn-text"
+            onClick={() => void handleSaveOutfit(false)}
+          >
+            收藏这套
+          </button>
+          <button
+            type="button"
+            className="btn-text"
+            onClick={() => void handleSaveOutfit(true)}
+          >
+            今天就穿这套
+          </button>
+          {savedNotice ? <span className="today-saved">{savedNotice}</span> : null}
+        </div>
+      ) : null}
 
       {hasOutfit ? (
         <div className="share-section">

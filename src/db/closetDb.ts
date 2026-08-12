@@ -1,8 +1,8 @@
 import { openDB, type IDBPDatabase } from 'idb'
-import type { AppSettings, ClosetItem } from '../types'
+import type { AppSettings, Avatar, ClosetItem, Outfit } from '../types'
 
 const DB_NAME = 'ootd-closet'
-const DB_VERSION = 1
+const DB_VERSION = 2
 const SETTINGS_KEY = 'app'
 
 interface StoredSettings extends AppSettings {
@@ -20,6 +20,12 @@ export async function openClosetDb(): Promise<IDBPDatabase> {
         }
         if (!db.objectStoreNames.contains('settings')) {
           db.createObjectStore('settings', { keyPath: 'key' })
+        }
+        if (!db.objectStoreNames.contains('avatars')) {
+          db.createObjectStore('avatars', { keyPath: 'id' })
+        }
+        if (!db.objectStoreNames.contains('outfits')) {
+          db.createObjectStore('outfits', { keyPath: 'id' })
         }
       },
     })
@@ -50,6 +56,46 @@ export async function deleteItem(id: string): Promise<void> {
 export async function clearAllItems(): Promise<void> {
   const db = await openClosetDb()
   await db.clear('items')
+}
+
+export async function listAvatars(): Promise<Avatar[]> {
+  const db = await openClosetDb()
+  return db.getAll('avatars')
+}
+
+export async function putAvatar(avatar: Avatar): Promise<void> {
+  const db = await openClosetDb()
+  await db.put('avatars', avatar)
+}
+
+export async function deleteAvatar(id: string): Promise<void> {
+  const db = await openClosetDb()
+  await db.delete('avatars', id)
+}
+
+export async function clearAllAvatars(): Promise<void> {
+  const db = await openClosetDb()
+  await db.clear('avatars')
+}
+
+export async function listOutfits(): Promise<Outfit[]> {
+  const db = await openClosetDb()
+  return db.getAll('outfits')
+}
+
+export async function putOutfit(outfit: Outfit): Promise<void> {
+  const db = await openClosetDb()
+  await db.put('outfits', outfit)
+}
+
+export async function deleteOutfit(id: string): Promise<void> {
+  const db = await openClosetDb()
+  await db.delete('outfits', id)
+}
+
+export async function clearAllOutfits(): Promise<void> {
+  const db = await openClosetDb()
+  await db.clear('outfits')
 }
 
 export async function getSettings(): Promise<AppSettings> {

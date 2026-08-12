@@ -1,8 +1,10 @@
-export type AppTab = 'closet' | 'today' | 'me'
+export type AppTab = 'closet' | 'today' | 'tryon' | 'record' | 'me'
 
 const TABS: { id: AppTab; label: string }[] = [
   { id: 'closet', label: '衣橱' },
   { id: 'today', label: '今日' },
+  { id: 'tryon', label: '试穿' },
+  { id: 'record', label: '记录' },
   { id: 'me', label: '我的' },
 ]
 
